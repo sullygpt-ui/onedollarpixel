@@ -1,65 +1,126 @@
-import Image from "next/image";
+import PixelGrid from '@/components/PixelGrid'
+import Header from '@/components/Header'
+import { prisma } from '@/lib/prisma'
 
-export default function Home() {
+async function getPixels() {
+  try {
+    const pixels = await prisma.pixel.findMany({
+      where: { status: 'approved' },
+      select: {
+        id: true,
+        x: true,
+        y: true,
+        width: true,
+        height: true,
+        imageUrl: true,
+        linkUrl: true,
+        title: true,
+      },
+    })
+    return pixels
+  } catch {
+    return []
+  }
+}
+
+async function getStats() {
+  try {
+    const pixels = await prisma.pixel.findMany({
+      where: { status: 'approved' },
+    })
+    const totalSold = pixels.reduce((acc, p) => acc + (p.width * p.height), 0)
+    const totalRevenue = pixels.reduce((acc, p) => acc + (p.amountPaid || 0), 0)
+    return { totalSold, totalRevenue, pixelCount: pixels.length }
+  } catch {
+    return { totalSold: 0, totalRevenue: 0, pixelCount: 0 }
+  }
+}
+
+export default async function Home() {
+  const pixels = await getPixels()
+  const stats = await getStats()
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-gray-900">
+      <Header />
+      
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Hero Section */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+            One Dollar Pixel
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-xl text-gray-300 mb-6">
+            Own a piece of internet history. $1 per pixel!
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+          
+          {/* Stats */}
+          <div className="flex flex-wrap justify-center gap-6 mb-8">
+            <div className="bg-gray-800 rounded-lg px-6 py-4">
+              <div className="text-3xl font-bold text-white">
+                $1.00
+              </div>
+              <div className="text-gray-400">Per Pixel</div>
+            </div>
+            <div className="bg-gray-800 rounded-lg px-6 py-4">
+              <div className="text-3xl font-bold text-green-400">
+                {(1000000 - stats.totalSold).toLocaleString()}
+              </div>
+              <div className="text-gray-400">Pixels Available</div>
+            </div>
+            <div className="bg-gray-800 rounded-lg px-6 py-4">
+              <div className="text-3xl font-bold text-blue-400">
+                {stats.totalSold.toLocaleString()}
+              </div>
+              <div className="text-gray-400">Pixels Sold</div>
+            </div>
+            <div className="bg-gray-800 rounded-lg px-6 py-4">
+              <div className="text-3xl font-bold text-yellow-400">
+                ${(stats.totalRevenue / 100).toLocaleString()}
+              </div>
+              <div className="text-gray-400">Total Raised</div>
+            </div>
+          </div>
+
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/buy"
+            className="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+            Buy Pixels Now
           </a>
         </div>
-      </main>
-    </div>
-  );
+
+        {/* Pixel Grid */}
+        <div className="bg-gray-800 rounded-lg p-4 overflow-auto flex justify-center">
+          <PixelGrid pixels={pixels} />
+        </div>
+
+        {/* How it works */}
+        <div className="mt-12 grid md:grid-cols-3 gap-8 text-center">
+          <div className="bg-gray-800 rounded-lg p-6">
+            <div className="text-4xl mb-4">🎯</div>
+            <h3 className="text-xl font-bold text-white mb-2">1. Choose Your Spot</h3>
+            <p className="text-gray-400">Select where you want your pixels on the grid</p>
+          </div>
+          <div className="bg-gray-800 rounded-lg p-6">
+            <div className="text-4xl mb-4">🖼️</div>
+            <h3 className="text-xl font-bold text-white mb-2">2. Upload Your Image</h3>
+            <p className="text-gray-400">Add your logo, art, or message (min 10x10 pixels)</p>
+          </div>
+          <div className="bg-gray-800 rounded-lg p-6">
+            <div className="text-4xl mb-4">💰</div>
+            <h3 className="text-xl font-bold text-white mb-2">3. Pay $1 Per Pixel</h3>
+            <p className="text-gray-400">10×10 block = $100. Secure checkout with Stripe!</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="border-t border-gray-800 mt-12 py-8">
+        <div className="max-w-7xl mx-auto px-4 text-center text-gray-400">
+          <p>© {new Date().getFullYear()} OneDollarPixel.com. All rights reserved.</p>
+        </div>
+      </footer>
+    </main>
+  )
 }

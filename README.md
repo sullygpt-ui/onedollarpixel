@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# One Dollar Pixel
+
+A modern take on the Million Dollar Homepage. Users can buy pixels on a 1000x1000 grid for $1 each.
+
+## Features
+
+- 🎨 Interactive pixel grid with zoom and pan
+- 🛒 Purchase flow with area selection
+- 🖼️ Image upload for pixel blocks
+- 🔗 Clickable pixels linking to buyer's URL
+- 👤 Admin panel for managing pixels
+- 💰 Stripe payment integration (placeholder ready)
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Styling:** Tailwind CSS
+- **Database:** SQLite with Prisma ORM
+- **Payments:** Stripe (placeholder)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- npm
+
+### Installation
 
 ```bash
+cd /Users/michaelsullivan/claude-projects/onedollarpixel.com
+
+# Install dependencies
+npm install
+
+# Set up database
+npx prisma db push
+
+# Start dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env` and configure:
 
-## Learn More
+```env
+DATABASE_URL="file:./dev.db"
 
-To learn more about Next.js, take a look at the following resources:
+# Stripe (replace with real keys)
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Admin
+ADMIN_PASSWORD=your_secure_password
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# App
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-## Deploy on Vercel
+## Pages
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **/** - Home page with pixel grid and stats
+- **/buy** - Purchase page with selection tool
+- **/about** - About page with FAQ
+- **/admin** - Admin dashboard (password protected)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Admin Access
+
+Default password: `changeme123` (set in `.env`)
+
+Features:
+- View all pixel purchases
+- Approve/reject pending pixels
+- Delete pixels
+- View revenue stats
+
+## Stripe Integration
+
+The Stripe integration is scaffolded but disabled. To enable:
+
+1. Add your Stripe keys to `.env`
+2. Uncomment the Stripe code in `/src/app/api/pixels/purchase/route.ts`
+3. Set up Stripe webhook for payment confirmation
+4. Create a webhook endpoint at `/api/webhooks/stripe`
+
+## Deployment
+
+For production:
+
+```bash
+# Build
+npm run build
+
+# Start
+npm start
+```
+
+Consider:
+- Switch to PostgreSQL for production
+- Set up proper admin authentication (NextAuth)
+- Configure Stripe webhooks
+- Add rate limiting
+- Set up image CDN (Cloudinary, S3)
+
+## License
+
+MIT

@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Pixel {
+  id        Int      @id @default(autoincrement())
+  x         Int      // X position on grid (0-999)
+  y         Int      // Y position on grid (0-999)
+  width     Int      @default(10) // Width in pixels (min 10)
+  height    Int      @default(10) // Height in pixels (min 10)
+  imageUrl  String?  // URL to the uploaded image
+  linkUrl   String?  // URL the pixel links to
+  title     String?  // Tooltip/alt text
+  email     String   // Buyer's email
+  status    String   @default("pending") // pending, approved, rejected
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Payment info
+  stripeSessionId String?
+  amountPaid      Int?     // Amount in cents
+  paidAt          DateTime?
+
+  @@unique([x, y, width, height])
+  @@index([status])
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Settings {
+  id              Int    @id @default(autoincrement())
+  pricePerPixel   Int    @default(1) // Price in cents per pixel
+  minBlockSize    Int    @default(10) // Minimum purchase size (10x10)
+  gridWidth       Int    @default(1000)
+  gridHeight      Int    @default(1000)
+  siteName        String @default("One Dollar Pixel")
+  siteDescription String @default("Own a piece of internet history!")
+}
